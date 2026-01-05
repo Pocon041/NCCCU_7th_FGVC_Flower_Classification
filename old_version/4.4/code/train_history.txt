@@ -1,0 +1,128 @@
+Epoch 1
+train loss: 5.8144
+train acc: 0.7319
+val loss: 1.4383
+val acc: 0.9260
+
+Epoch 2
+train loss: 4.368
+train acc: 0.8499
+val loss: 0.9947
+val acc: 0.9620
+
+Epoch 3
+train loss: 4.0631
+train acc: 0.8606
+val loss: 0.9396
+val acc: 0.9692
+
+Epoch 4
+train loss: 3.8530
+train acc: 0.8726
+val loss: 0.9408
+val acc: 0.9738
+
+Epoch 5
+train loss: 3.7412
+train acc: 0.8726
+val loss: 0.9445
+val acc: 0.9740
+
+Epoch 6
+train loss: 3.7365
+train acc: 0.8652
+val loss: 0.9437
+val acc: 0.9722
+
+Epoch 7
+train loss: 3.5831
+train acc: 0.8830
+val loss: 0.9294
+val acc: 0.9760
+
+Epoch 8
+train loss: 3.6148
+train acc: 0.8673
+val loss: 0.9209
+val acc: 0.9753
+
+Epoch 9
+train loss: 3.5173
+train acc: 0.8741
+val loss: 0.9099
+val acc: 0.9747
+
+Epoch 10
+train loss: 3.5151
+train acc: 0.8760
+val loss: 0.9014
+val acc: 0.9755
+
+Epoch 11
+train loss: 3.4247
+train acc: 0.8933
+val loss: 0.8882
+val acc: 0.9768
+
+Epoch 12
+train loss: 3.3998
+train acc: 0.8845
+val loss: 0.8831
+val acc: 0.9775
+
+Epoch 13
+train loss: 3.3999
+train acc: 0.8761
+val loss: 0.8777
+val acc: 0.9770
+
+Epoch 14
+train loss: 3.4491
+train acc: 0.8755
+val loss: 0.8724
+val acc: 0.9760
+
+Epoch 15
+train loss: 3.2008
+train val: 0.8987
+val loss: 0.8755
+val acc: 0.9758
+
+Epoch 16
+train loss: 3.3014
+train val: 0.8753
+val loss: 0.8701
+val acc: 0.9755
+
+Epoch 17
+train loss: 3.2482
+train acc: 0.8919
+val loss: 0.8711
+val acc: 0.9753
+
+Epoch 18
+train loss: 3.2187 
+train acc: 0.8963
+val loss: 0.8662
+val acc: 0.9762
+
+Epoch 19
+train loss: 3.1577
+train acc: 0.9041
+val loss: 0.8669
+val acc: 0.9753
+
+Epoche 20
+train loss: 3.1811
+train acc: 0.8828
+val loss: 0.8665
+val acc: 0.9770
+
+Epoch 21
+train loss: 3.1003
+train acc: 0.8931
+val loss: 0.8646
+val acc: 0.9765
+
+
+C:\Users\czh\.local\bin\claude.exe

@@ -1,0 +1,780 @@
+{
+    "num_classes": 152,
+    "stage_dims": [
+        768,
+        768,
+        768
+    ],
+    "mean": [
+        0.485,
+        0.456,
+        0.406
+    ],
+    "std": [
+        0.229,
+        0.224,
+        0.225
+    ],
+    "class_mapping": {
+        "0": {
+            "original_id": 164,
+            "chinese_name": "紫叶竹节秋海棠（紫竹梅）",
+            "english_name": "Tradescantia pallida"
+        },
+        "1": {
+            "original_id": 165,
+            "chinese_name": "龙牙草（仙鹤草）",
+            "english_name": "Agrimonia eupatoria"
+        },
+        "2": {
+            "original_id": 166,
+            "chinese_name": "络石（风车茉莉）",
+            "english_name": "Trachelospermum jasminoides"
+        },
+        "3": {
+            "original_id": 167,
+            "chinese_name": "湖北荚蒾",
+            "english_name": "Eriocapitella hupehensis"
+        },
+        "4": {
+            "original_id": 168,
+            "chinese_name": "桃叶风铃草",
+            "english_name": "Campanula persicifolia"
+        },
+        "5": {
+            "original_id": 169,
+            "chinese_name": "旱金莲",
+            "english_name": "Tropaeolum majus"
+        },
+        "6": {
+            "original_id": 170,
+            "chinese_name": "田野珍珠菜",
+            "english_name": "Lysimachia arvensis"
+        },
+        "7": {
+            "original_id": 171,
+            "chinese_name": "白花雪果",
+            "english_name": "Symphoricarpos albus"
+        },
+        "8": {
+            "original_id": 172,
+            "chinese_name": "吊兰",
+            "english_name": "Chlorophytum comosum"
+        },
+        "9": {
+            "original_id": 173,
+            "chinese_name": "啤酒花",
+            "english_name": "Humulus lupulus"
+        },
+        "10": {
+            "original_id": 174,
+            "chinese_name": "白景天",
+            "english_name": "Sedum album"
+        },
+        "11": {
+            "original_id": 175,
+            "chinese_name": "柠檬白千层",
+            "english_name": "Melaleuca citrina"
+        },
+        "12": {
+            "original_id": 176,
+            "chinese_name": "忍冬（金银花）",
+            "english_name": "Lonicera japonica"
+        },
+        "13": {
+            "original_id": 177,
+            "chinese_name": "紫花老鹳草",
+            "english_name": "Geranium purpureum"
+        },
+        "14": {
+            "original_id": 178,
+            "chinese_name": "榆叶黑莓",
+            "english_name": "Rubus ulmifolius"
+        },
+        "15": {
+            "original_id": 179,
+            "chinese_name": "蓝铃花",
+            "english_name": "Hyacinthoides non-scripta"
+        },
+        "16": {
+            "original_id": 180,
+            "chinese_name": "熊葱（野蒜）",
+            "english_name": "Allium ursinum"
+        },
+        "17": {
+            "original_id": 181,
+            "chinese_name": "多变小冠花",
+            "english_name": "Coronilla varia"
+        },
+        "18": {
+            "original_id": 182,
+            "chinese_name": "高加索马鞭草",
+            "english_name": "Verbena bonariensis"
+        },
+        "19": {
+            "original_id": 183,
+            "chinese_name": "林生水苏",
+            "english_name": "Stachys sylvatica"
+        },
+        "20": {
+            "original_id": 184,
+            "chinese_name": "马铃薯（阳芋）",
+            "english_name": "Solanum tuberosum"
+        },
+        "21": {
+            "original_id": 185,
+            "chinese_name": "玫瑰",
+            "english_name": "Rosa rugosa"
+        },
+        "22": {
+            "original_id": 186,
+            "chinese_name": "紫花红门兰",
+            "english_name": "Orchis purpurea"
+        },
+        "23": {
+            "original_id": 187,
+            "chinese_name": "龟背竹",
+            "english_name": "Monstera deliciosa"
+        },
+        "24": {
+            "original_id": 188,
+            "chinese_name": "欧洲忍冬",
+            "english_name": "Lonicera xylosteum"
+        },
+        "25": {
+            "original_id": 189,
+            "chinese_name": "柠檬",
+            "english_name": "Citrus × limon"
+        },
+        "26": {
+            "original_id": 190,
+            "chinese_name": "血色老鹳草",
+            "english_name": "Geranium sanguineum"
+        },
+        "27": {
+            "original_id": 192,
+            "chinese_name": "叶子花（三角梅）",
+            "english_name": "Bougainvillea spectabilis"
+        },
+        "28": {
+            "original_id": 193,
+            "chinese_name": "大麦",
+            "english_name": "Hordeum vulgare"
+        },
+        "29": {
+            "original_id": 194,
+            "chinese_name": "撒尔维亚叶岩蔷薇",
+            "english_name": "Cistus salviifolius"
+        },
+        "30": {
+            "original_id": 195,
+            "chinese_name": "罗勒",
+            "english_name": "Ocimum basilicum"
+        },
+        "31": {
+            "original_id": 196,
+            "chinese_name": "郁金香",
+            "english_name": "Tulipa gesneriana"
+        },
+        "32": {
+            "original_id": 197,
+            "chinese_name": "白毛岩蔷薇",
+            "english_name": "Cistus albidus"
+        },
+        "33": {
+            "original_id": 198,
+            "chinese_name": "喉管草",
+            "english_name": "Campanula trachelium"
+        },
+        "34": {
+            "original_id": 199,
+            "chinese_name": "欧石楠",
+            "english_name": "Calluna vulgaris"
+        },
+        "35": {
+            "original_id": 200,
+            "chinese_name": "滨菊",
+            "english_name": "Leucanthemum vulgare"
+        },
+        "36": {
+            "original_id": 201,
+            "chinese_name": "续随子",
+            "english_name": "Euphorbia lathyris"
+        },
+        "37": {
+            "original_id": 202,
+            "chinese_name": "荠菜",
+            "english_name": "Capsella bursa-pastoris"
+        },
+        "38": {
+            "original_id": 203,
+            "chinese_name": "日本小檗（红叶小檗）",
+            "english_name": "Berberis thunbergii"
+        },
+        "39": {
+            "original_id": 204,
+            "chinese_name": "洋水仙（黄水仙）",
+            "english_name": "Narcissus pseudonarcissus"
+        },
+        "40": {
+            "original_id": 205,
+            "chinese_name": "甜菜",
+            "english_name": "Beta vulgaris"
+        },
+        "41": {
+            "original_id": 206,
+            "chinese_name": "黑毛蕊花",
+            "english_name": "Verbascum nigrum"
+        },
+        "42": {
+            "original_id": 207,
+            "chinese_name": "苹果",
+            "english_name": "Malus domestica"
+        },
+        "43": {
+            "original_id": 208,
+            "chinese_name": "橙黄花亚菊",
+            "english_name": "Pilosella aurantiaca"
+        },
+        "44": {
+            "original_id": 209,
+            "chinese_name": "酢浆草（酸味草）",
+            "english_name": "Oxalis corniculata"
+        },
+        "45": {
+            "original_id": 210,
+            "chinese_name": "白花矾根（墨西哥橘）",
+            "english_name": "Choisya ternata"
+        },
+        "46": {
+            "original_id": 211,
+            "chinese_name": "欧洲接骨木",
+            "english_name": "Sambucus ebulus"
+        },
+        "47": {
+            "original_id": 212,
+            "chinese_name": "小老鹳草",
+            "english_name": "Geranium pusillum"
+        },
+        "48": {
+            "original_id": 213,
+            "chinese_name": "大叶黄杨",
+            "english_name": "Euonymus japonicus"
+        },
+        "49": {
+            "original_id": 214,
+            "chinese_name": "林地老鹳草",
+            "english_name": "Geranium sylvaticum"
+        },
+        "50": {
+            "original_id": 215,
+            "chinese_name": "酸橙（苦橙）",
+            "english_name": "Citrus × aurantium"
+        },
+        "51": {
+            "original_id": 216,
+            "chinese_name": "母菊（洋甘菊）",
+            "english_name": "Matricaria chamomilla"
+        },
+        "52": {
+            "original_id": 217,
+            "chinese_name": "伤口花",
+            "english_name": "Anthyllis vulneraria"
+        },
+        "53": {
+            "original_id": 218,
+            "chinese_name": "山矢车菊",
+            "english_name": "Centaurea montana"
+        },
+        "54": {
+            "original_id": 219,
+            "chinese_name": "锦带花",
+            "english_name": "Weigela florida"
+        },
+        "55": {
+            "original_id": 220,
+            "chinese_name": "盔瓣秋海棠",
+            "english_name": "Begonia cucullata"
+        },
+        "56": {
+            "original_id": 221,
+            "chinese_name": "海滨千里光",
+            "english_name": "Jacobaea maritima"
+        },
+        "57": {
+            "original_id": 222,
+            "chinese_name": "泽漆（五朵云）",
+            "english_name": "Euphorbia helioscopia"
+        },
+        "58": {
+            "original_id": 223,
+            "chinese_name": "草地老鹳草",
+            "english_name": "Geranium pratense"
+        },
+        "59": {
+            "original_id": 224,
+            "chinese_name": "三色堇",
+            "english_name": "Viola tricolor"
+        },
+        "60": {
+            "original_id": 225,
+            "chinese_name": "库珀冰叶日中花",
+            "english_name": "Delosperma cooperi"
+        },
+        "61": {
+            "original_id": 226,
+            "chinese_name": "吊竹梅（斑叶鸭跖草）",
+            "english_name": "Tradescantia zebrina"
+        },
+        "62": {
+            "original_id": 227,
+            "chinese_name": "除虫菊",
+            "english_name": "Tanacetum parthenium"
+        },
+        "63": {
+            "original_id": 228,
+            "chinese_name": "香花芥",
+            "english_name": "Hesperis matronalis"
+        },
+        "64": {
+            "original_id": 229,
+            "chinese_name": "缬草（药用缬草）",
+            "english_name": "Valeriana officinalis"
+        },
+        "65": {
+            "original_id": 230,
+            "chinese_name": "木瓜海棠（皱皮木瓜）",
+            "english_name": "Chaenomeles speciosa"
+        },
+        "66": {
+            "original_id": 231,
+            "chinese_name": "假叶树（刺叶树）",
+            "english_name": "Ruscus aculeatus"
+        },
+        "67": {
+            "original_id": 232,
+            "chinese_name": "细叶还阳参",
+            "english_name": "Crepis capillaris"
+        },
+        "68": {
+            "original_id": 233,
+            "chinese_name": "绵毛水苏（羊耳朵草）",
+            "english_name": "Stachys byzantina"
+        },
+        "69": {
+            "original_id": 234,
+            "chinese_name": "四裂荆芥",
+            "english_name": "Galeopsis tetrahit"
+        },
+        "70": {
+            "original_id": 235,
+            "chinese_name": "普通千里光",
+            "english_name": "Senecio vulgaris"
+        },
+        "71": {
+            "original_id": 236,
+            "chinese_name": "皱叶酸模",
+            "english_name": "Rumex crispus"
+        },
+        "72": {
+            "original_id": 237,
+            "chinese_name": "猪殃殃（钝叶拉拉藤）",
+            "english_name": "Galium mollugo"
+        },
+        "73": {
+            "original_id": 238,
+            "chinese_name": "杏叶大戟",
+            "english_name": "Euphorbia amygdaloides"
+        },
+        "74": {
+            "original_id": 239,
+            "chinese_name": "斑叶掌裂兰",
+            "english_name": "Dactylorhiza maculata"
+        },
+        "75": {
+            "original_id": 240,
+            "chinese_name": "欧洲百合",
+            "english_name": "Lilium martagon"
+        },
+        "76": {
+            "original_id": 241,
+            "chinese_name": "金光菊（黑心菊）",
+            "english_name": "Rudbeckia fulgida"
+        },
+        "77": {
+            "original_id": 242,
+            "chinese_name": "岩生脐草",
+            "english_name": "Umbilicus rupestris"
+        },
+        "78": {
+            "original_id": 243,
+            "chinese_name": "猫儿菊",
+            "english_name": "Hypochaeris radicata"
+        },
+        "79": {
+            "original_id": 244,
+            "chinese_name": "勋章菊",
+            "english_name": "Gazania rigens"
+        },
+        "80": {
+            "original_id": 245,
+            "chinese_name": "广布野豌豆",
+            "english_name": "Vicia cracca"
+        },
+        "81": {
+            "original_id": 246,
+            "chinese_name": "西班牙薰衣草",
+            "english_name": "Lavandula stoechas"
+        },
+        "82": {
+            "original_id": 247,
+            "chinese_name": "黄花酢浆草",
+            "english_name": "Oxalis pes-caprae"
+        },
+        "83": {
+            "original_id": 248,
+            "chinese_name": "粉花月见草",
+            "english_name": "Oenothera glazioviana"
+        },
+        "84": {
+            "original_id": 249,
+            "chinese_name": "草地婆罗门参",
+            "english_name": "Tragopogon pratensis"
+        },
+        "85": {
+            "original_id": 250,
+            "chinese_name": "海茴香",
+            "english_name": "Crithmum maritimum"
+        },
+        "86": {
+            "original_id": 251,
+            "chinese_name": "小地榆",
+            "english_name": "Sanguisorba minor"
+        },
+        "87": {
+            "original_id": 252,
+            "chinese_name": "非洲百合",
+            "english_name": "Agapanthus praecox"
+        },
+        "88": {
+            "original_id": 253,
+            "chinese_name": "可食花楸",
+            "english_name": "Aria edulis"
+        },
+        "89": {
+            "original_id": 254,
+            "chinese_name": "聚花风铃草",
+            "english_name": "Campanula glomerata"
+        },
+        "90": {
+            "original_id": 255,
+            "chinese_name": "蜜蜂兰",
+            "english_name": "Ophrys apifera"
+        },
+        "91": {
+            "original_id": 256,
+            "chinese_name": "蓝目菊",
+            "english_name": "Dimorphotheca ecklonis"
+        },
+        "92": {
+            "original_id": 257,
+            "chinese_name": "剪秋罗",
+            "english_name": "Silene flos-cuculi"
+        },
+        "93": {
+            "original_id": 258,
+            "chinese_name": "美丽月见草",
+            "english_name": "Oenothera lindheimeri"
+        },
+        "94": {
+            "original_id": 259,
+            "chinese_name": "伯利恒之星",
+            "english_name": "Ornithogalum umbellatum"
+        },
+        "95": {
+            "original_id": 260,
+            "chinese_name": "反枝苋",
+            "english_name": "Amaranthus retroflexus"
+        },
+        "96": {
+            "original_id": 261,
+            "chinese_name": "毛蕊花",
+            "english_name": "Verbascum densiflorum"
+        },
+        "97": {
+            "original_id": 262,
+            "chinese_name": "六出花",
+            "english_name": "Alstroemeria aurea"
+        },
+        "98": {
+            "original_id": 263,
+            "chinese_name": "苔景天",
+            "english_name": "Sedum acre"
+        },
+        "99": {
+            "original_id": 264,
+            "chinese_name": "糙叶矢车菊",
+            "english_name": "Centaurea scabiosa"
+        },
+        "100": {
+            "original_id": 265,
+            "chinese_name": "长柔毛野豌豆",
+            "english_name": "Vicia villosa"
+        },
+        "101": {
+            "original_id": 266,
+            "chinese_name": "飘香藤",
+            "english_name": "Mandevilla laxa"
+        },
+        "102": {
+            "original_id": 267,
+            "chinese_name": "欧洲忍冬（金银花）",
+            "english_name": "Lonicera periclymenum"
+        },
+        "103": {
+            "original_id": 268,
+            "chinese_name": "欧洲风铃草",
+            "english_name": "Campanula rapunculus"
+        },
+        "104": {
+            "original_id": 269,
+            "chinese_name": "德国鸢尾",
+            "english_name": "Iris × germanica"
+        },
+        "105": {
+            "original_id": 271,
+            "chinese_name": "黑矢车菊",
+            "english_name": "Centaurea nigra"
+        },
+        "106": {
+            "original_id": 272,
+            "chinese_name": "杂种野芝麻",
+            "english_name": "Lamium hybridum"
+        },
+        "107": {
+            "original_id": 273,
+            "chinese_name": "翡翠珠",
+            "english_name": "Graptopetalum paraguayense"
+        },
+        "108": {
+            "original_id": 274,
+            "chinese_name": "铃兰",
+            "english_name": "Convallaria majalis"
+        },
+        "109": {
+            "original_id": 275,
+            "chinese_name": "大花马齿苋（太阳花）",
+            "english_name": "Portulaca grandiflora"
+        },
+        "110": {
+            "original_id": 276,
+            "chinese_name": "粘毛白酒草",
+            "english_name": "Dittrichia viscosa"
+        },
+        "111": {
+            "original_id": 277,
+            "chinese_name": "八宝景天",
+            "english_name": "Hylotelephium telephium"
+        },
+        "112": {
+            "original_id": 278,
+            "chinese_name": "斑叶阿若母",
+            "english_name": "Arum maculatum"
+        },
+        "113": {
+            "original_id": 279,
+            "chinese_name": "紫牵牛",
+            "english_name": "Ipomoea purpurea"
+        },
+        "114": {
+            "original_id": 280,
+            "chinese_name": "灌木糙苏",
+            "english_name": "Phlomis fruticosa"
+        },
+        "115": {
+            "original_id": 281,
+            "chinese_name": "南天竹",
+            "english_name": "Nandina domestica"
+        },
+        "116": {
+            "original_id": 282,
+            "chinese_name": "香车叶草",
+            "english_name": "Galium odoratum"
+        },
+        "117": {
+            "original_id": 283,
+            "chinese_name": "树锦葵",
+            "english_name": "Malva arborea"
+        },
+        "118": {
+            "original_id": 284,
+            "chinese_name": "棣棠",
+            "english_name": "Kerria japonica"
+        },
+        "119": {
+            "original_id": 285,
+            "chinese_name": "火炬花",
+            "english_name": "Kniphofia uvaria"
+        },
+        "120": {
+            "original_id": 287,
+            "chinese_name": "比利牛斯老鹳草",
+            "english_name": "Geranium pyrenaicum"
+        },
+        "121": {
+            "original_id": 288,
+            "chinese_name": "白野芝麻",
+            "english_name": "Lamium album"
+        },
+        "122": {
+            "original_id": 289,
+            "chinese_name": "红掌（安祖花）",
+            "english_name": "Anthurium andraeanum"
+        },
+        "123": {
+            "original_id": 290,
+            "chinese_name": "圆叶风铃草",
+            "english_name": "Campanula rotundifolia"
+        },
+        "124": {
+            "original_id": 291,
+            "chinese_name": "三色堇",
+            "english_name": "Viola × wittrockiana"
+        },
+        "125": {
+            "original_id": 1734,
+            "chinese_name": "欧鼠李",
+            "english_name": "Rhamnus alaternus"
+        },
+        "126": {
+            "original_id": 1743,
+            "chinese_name": "欧楂",
+            "english_name": "Cydonia oblonga"
+        },
+        "127": {
+            "original_id": 1747,
+            "chinese_name": "苹果薄荷",
+            "english_name": "Mentha suaveolens"
+        },
+        "128": {
+            "original_id": 1749,
+            "chinese_name": "北美鹅掌楸（郁金香树）",
+            "english_name": "Liriodendron tulipifera"
+        },
+        "129": {
+            "original_id": 1750,
+            "chinese_name": "欧洲梨",
+            "english_name": "Pyrus communis"
+        },
+        "130": {
+            "original_id": 1751,
+            "chinese_name": "欧洲椴（阔叶椴）",
+            "english_name": "Tilia platyphyllos"
+        },
+        "131": {
+            "original_id": 1759,
+            "chinese_name": "香桃木",
+            "english_name": "Myrtus communis"
+        },
+        "132": {
+            "original_id": 1765,
+            "chinese_name": "欧洲赤松",
+            "english_name": "Pinus sylvestris"
+        },
+        "133": {
+            "original_id": 1770,
+            "chinese_name": "香龙血树（巴西木）",
+            "english_name": "Dracaena fragrans"
+        },
+        "134": {
+            "original_id": 1772,
+            "chinese_name": "水飞蓟",
+            "english_name": "Silybum marianum"
+        },
+        "135": {
+            "original_id": 1774,
+            "chinese_name": "栾树",
+            "english_name": "Koelreuteria paniculata"
+        },
+        "136": {
+            "original_id": 1776,
+            "chinese_name": "欧洲山杨（垂枝桦）",
+            "english_name": "Betula pendula"
+        },
+        "137": {
+            "original_id": 1777,
+            "chinese_name": "日本木瓜（倭海棠）",
+            "english_name": "Chaenomeles japonica"
+        },
+        "138": {
+            "original_id": 1780,
+            "chinese_name": "宽叶山黧豆（香豌豆）",
+            "english_name": "Lathyrus latifolius"
+        },
+        "139": {
+            "original_id": 1784,
+            "chinese_name": "打碗花（篱打碗花）",
+            "english_name": "Calystegia sepium"
+        },
+        "140": {
+            "original_id": 1785,
+            "chinese_name": "龙舌兰",
+            "english_name": "Agave americana"
+        },
+        "141": {
+            "original_id": 1786,
+            "chinese_name": "欧洲云杉（挪威云杉）",
+            "english_name": "Picea abies"
+        },
+        "142": {
+            "original_id": 1789,
+            "chinese_name": "白柳",
+            "english_name": "Salix alba"
+        },
+        "143": {
+            "original_id": 1796,
+            "chinese_name": "红花接骨木",
+            "english_name": "Sambucus racemosa"
+        },
+        "144": {
+            "original_id": 1797,
+            "chinese_name": "黄杨",
+            "english_name": "Buxus sempervirens"
+        },
+        "145": {
+            "original_id": 1801,
+            "chinese_name": "斑点蓼",
+            "english_name": "Persicaria maculosa"
+        },
+        "146": {
+            "original_id": 1805,
+            "chinese_name": "留兰香（绿薄荷）",
+            "english_name": "Mentha spicata"
+        },
+        "147": {
+            "original_id": 1806,
+            "chinese_name": "女贞（大叶女贞）",
+            "english_name": "Ligustrum lucidum"
+        },
+        "148": {
+            "original_id": 1808,
+            "chinese_name": "泽珍珠菜",
+            "english_name": "Lysimachia vulgaris"
+        },
+        "149": {
+            "original_id": 1818,
+            "chinese_name": "野甘蓝（花椰菜祖先）",
+            "english_name": "Brassica oleracea"
+        },
+        "150": {
+            "original_id": 1827,
+            "chinese_name": "晚花稠李",
+            "english_name": "Prunus serotina"
+        },
+        "151": {
+            "original_id": 1833,
+            "chinese_name": "多叶羽扇豆（鲁冰花）",
+            "english_name": "Lupinus polyphyllus"
+        }
+    }
+}

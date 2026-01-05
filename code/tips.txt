@@ -1,0 +1,1 @@
+模型训练完成后，使用export_standalone_model将训练好的模型导出为pytorchscript格式，再进行推理

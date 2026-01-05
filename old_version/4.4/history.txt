@@ -1,0 +1,48 @@
+Epoch 1
+train loss: 6.0885
+train acc: 0.7267
+val loss: 1.9112
+val acc: 0.9115
+
+Epoch 2
+train loss: 4.5611
+train acc: 0.8400
+val loss: 1.1915
+val acc: 0.9605
+
+Epoch 3
+train loss: 4.1678
+train acc: 0.8613
+val loss: 0.9561
+val acc: 0.9685
+
+Epoch 4
+train loss: 3.9529
+train acc: 0.8604
+val loss: 0.9218
+val acc: 0.9700
+
+Epoch 5
+train loss: 3.8176
+train acc: 0.8743
+val loss: 0.9292
+val acc: 0.9747
+
+Epoch 6
+train loss: 3.7363
+train acc: 0.8766
+val loss: 0.9326
+val acc: 0.9747
+
+Epoch 7
+train loss: 3.5171
+train acc: 0.8912
+val loss: 0.9292
+val acc: 0.9742
+
+Epoch 8
+train loss: 3.5506
+train acc: 0.8877
+val loss: 0.9204
+val acc: 0.9747
+

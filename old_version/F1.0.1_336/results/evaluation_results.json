@@ -1,0 +1,18 @@
+{
+  "accuracy": 97.47882210568778,
+  "precision_macro": 97.61351185348825,
+  "recall_macro": 97.45039584975441,
+  "f1_macro": 97.46271055117836,
+  "precision_weighted": 97.53197448981284,
+  "recall_weighted": 97.47882210568778,
+  "f1_weighted": 97.47175331844907,
+  "top3_accuracy": 99.61678096006455,
+  "top5_accuracy": 99.77813634530052,
+  "per_class_acc_mean": 97.45039584975441,
+  "per_class_acc_std": 6.397092179175756,
+  "total_params_M": 103.848433,
+  "trainable_params_M": 103.848433,
+  "flops_G": 0.207696866,
+  "latency_ms": 74.8358890000236,
+  "throughput_fps": 13.362572602026344
+}
