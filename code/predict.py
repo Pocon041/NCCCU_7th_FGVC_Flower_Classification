@@ -1,267 +1,113 @@
 """
-DINOv3-AFM 独立预测脚本
-使用导出的 TorchScript 模型进行推理，不依赖 timm 库
-
-用法: python predict_standalone.py '测试集文件夹' 'results/submission.csv'
+Flower-SRA 推理脚本
+支持 traced TorchScript 模型 + TTA
 """
+import os
 
+_omp = os.environ.get('OMP_NUM_THREADS', '')
+if not _omp.isdigit() or int(_omp) <= 0:
+    os.environ['OMP_NUM_THREADS'] = '4'
+
+import sys
+import json
+import time
+import argparse
 import torch
 import torch.nn.functional as F
 from torchvision import transforms
 from PIL import Image
-import os
 import pandas as pd
-import sys
-import json
 
 
-def load_standalone_model(model_path='../model/best_model.pt', 
-                          config_path='../model/config.json'):
-    """
-    加载独立的 TorchScript 模型
-    
-    Args:
-        model_path: TorchScript 模型文件路径
-        config_path: 配置文件路径 (JSON 格式，包含类别映射)
-    
-    Returns:
-        model: 加载的 TorchScript 模型
-        config: 配置信息
-        device: 设备
-    """
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    
-    print(f"正在加载独立模型: {model_path}")
-    
-    try:
-        # 加载 TorchScript 模型
-        model = torch.jit.load(model_path, map_location=device)
-        model.eval()
-        print("  TorchScript 模型加载成功")
-    except Exception as e:
-        print(f"  加载模型失败: {e}")
-        raise
-    
-    # 加载配置文件
-    config = {}
-    if os.path.exists(config_path):
-        with open(config_path, 'r', encoding='utf-8') as f:
-            config = json.load(f)
-        print(f"  配置文件加载成功 (类别数: {config.get('num_classes', 'unknown')})")
-    else:
-        print(f"  警告: 配置文件不存在: {config_path}")
-    
-    return model, config, device
+def parse_args():
+    p = argparse.ArgumentParser()
+    p.add_argument('test_dir', type=str)
+    p.add_argument('output_csv', type=str)
+    p.add_argument('--model', type=str,
+                   default=os.path.expanduser('~/autodl-tmp/model/v2_traced.pt'))
+    p.add_argument('--config', type=str,
+                   default=os.path.expanduser('~/autodl-tmp/model/v2_traced.json'))
+    p.add_argument('--use_tta', action='store_true', default=False)
+    p.add_argument('--img_size', type=int, default=336)
+    return p.parse_args()
 
 
-class TestTimeAugmentation:
-    """测试时增强（TTA）"""
-    def __init__(self, use_hflip=True, use_vflip=True, use_rotate=False):
-        self.use_hflip = use_hflip
-        self.use_vflip = use_vflip
-        self.use_rotate = use_rotate
-        
-        self.num_augments = 1
-        if use_hflip:
-            self.num_augments += 1
-        if use_vflip:
-            self.num_augments += 1
-        if use_rotate:
-            self.num_augments += 3
-    
-    def __call__(self, model, images):
-        batch_logits = []
-        
-        # 1. 原始图像
-        outputs = model(images)
-        if isinstance(outputs, tuple):
-            final_logits = outputs[0]
-        else:
-            final_logits = outputs
-        batch_logits.append(final_logits)
-        
-        # 2. 水平翻转
-        if self.use_hflip:
-            flipped = torch.flip(images, dims=[3])
-            outputs = model(flipped)
-            if isinstance(outputs, tuple):
-                final_logits = outputs[0]
-            else:
-                final_logits = outputs
-            batch_logits.append(final_logits)
-        
-        # 3. 垂直翻转
-        if self.use_vflip:
-            flipped = torch.flip(images, dims=[2])
-            outputs = model(flipped)
-            if isinstance(outputs, tuple):
-                final_logits = outputs[0]
-            else:
-                final_logits = outputs
-            batch_logits.append(final_logits)
-        
-        # 4. 旋转
-        if self.use_rotate:
-            for k in [1, 2, 3]:
-                rotated = torch.rot90(images, k=k, dims=[2, 3])
-                outputs = model(rotated)
-                if isinstance(outputs, tuple):
-                    final_logits = outputs[0]
-                else:
-                    final_logits = outputs
-                batch_logits.append(final_logits)
-        
-        avg_logits = torch.stack(batch_logits).mean(dim=0)
-        return avg_logits
+def tta_predict(model, x, use_hflip=True, use_vflip=True):
+    outs = [model(x)]
+    if use_hflip:
+        outs.append(model(torch.flip(x, dims=[3])))
+    if use_vflip:
+        outs.append(model(torch.flip(x, dims=[2])))
+    return torch.stack(outs).mean(dim=0)
 
 
-def batch_predict(test_dir, output_path, model_path='../model/AFM_standalone_traced.pt',
-                  config_path='../model/config.json', use_tta=True, img_size=336):
-    """
-    批量预测
-    
-    Args:
-        test_dir: 测试图片文件夹
-        output_path: 输出 CSV 文件路径
-        model_path: TorchScript 模型路径
-        config_path: 配置文件路径
-        use_tta: 是否使用 TTA
-        img_size: 输入图像尺寸
-    """
-    model, config, device = load_standalone_model(model_path, config_path)
-    
-    # 创建 TTA 增强器
-    if use_tta:
-        tta_augmenter = TestTimeAugmentation(
-            use_hflip=True,
-            use_vflip=True,
-            use_rotate=False
-        )
-        print(f"  TTA 已启用 (增强数: {tta_augmenter.num_augments}x)")
-    else:
-        tta_augmenter = None
-        print("  TTA 未启用")
-    
-    # 预处理
-    resize_size = int(img_size * 1.143)  # 512 for 448, 256 for 224
-    transform = transforms.Compose([
-        transforms.Resize(resize_size),
+def main():
+    args = parse_args()
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+
+    print(f"加载模型: {args.model}")
+    model = torch.jit.load(args.model, map_location=device)
+    model.eval()
+
+    cfg = {}
+    if os.path.exists(args.config):
+        with open(args.config, 'r', encoding='utf-8') as f:
+            cfg = json.load(f)
+    img_size = cfg.get('img_size', args.img_size)
+    mean = cfg.get('mean', [0.485, 0.456, 0.406])
+    std = cfg.get('std', [0.229, 0.224, 0.225])
+
+    tf = transforms.Compose([
+        transforms.Resize(int(img_size * 1.15)),
         transforms.CenterCrop(img_size),
         transforms.ToTensor(),
-        transforms.Normalize(
-            mean=config.get('mean', [0.485, 0.456, 0.406]),
-            std=config.get('std', [0.229, 0.224, 0.225])
-        )
+        transforms.Normalize(mean=mean, std=std),
     ])
-    
+
+    files = [f for f in os.listdir(args.test_dir)
+             if f.lower().endswith(('.jpg', '.jpeg', '.png', '.bmp', '.webp'))]
+    print(f"待预测图片: {len(files)} 张, TTA={args.use_tta}")
+
     results = []
-    image_files = [f for f in os.listdir(test_dir) 
-                   if f.lower().endswith(('.jpg', '.png', '.jpeg', '.bmp', '.gif', '.webp'))]
-    
-    print(f"开始预测 {len(image_files)} 张图片...")
-    
-    import time
-    start_time = time.time()
-    
-    for idx, image_file in enumerate(image_files, 1):
-        image_path = os.path.join(test_dir, image_file)
-        
-        try:
-            image = Image.open(image_path).convert('RGB')
-            image_tensor = transform(image).unsqueeze(0).to(device)
-            
-            with torch.no_grad():
-                if use_tta and tta_augmenter is not None:
-                    outputs = tta_augmenter(model, image_tensor)
+    t0 = time.time()
+    with torch.no_grad():
+        for i, name in enumerate(files, 1):
+            try:
+                img = Image.open(os.path.join(args.test_dir, name)).convert('RGB')
+                x = tf(img).unsqueeze(0).to(device)
+
+                if args.use_tta:
+                    logits = tta_predict(model, x)
                 else:
-                    outputs = model(image_tensor)
-                    if isinstance(outputs, tuple):
-                        outputs = outputs[0]
-                
-                probabilities = F.softmax(outputs[0], dim=0)
-                confidence, predicted_class = torch.max(probabilities, 0)
-                
-                internal_id = predicted_class.item()
-                
-                # 映射回原始类别 ID
-                if 'class_mapping' in config and str(internal_id) in config['class_mapping']:
-                    class_info = config['class_mapping'][str(internal_id)]
-                    original_id = class_info['original_id']
-                else:
-                    original_id = internal_id
-                
+                    out = model(x)
+                    if isinstance(out, tuple):
+                        out = out[0]
+                    logits = out
+
+                prob = F.softmax(logits[0], dim=0)
+                conf, pred = torch.max(prob, 0)
                 results.append({
-                    'filename': image_file,
-                    'category_id': original_id,
-                    'confidence': confidence.item()
+                    'filename': name,
+                    'category_id': pred.item(),
+                    'confidence': conf.item(),
                 })
-            
-        except Exception as e:
-            print(f"处理图片 {image_file} 时出错: {e}")
-            continue
-        
-        if idx % 100 == 0:
-            print(f"已完成: {idx}/{len(image_files)}")
-    
-    # 保存结果
-    output_dir = os.path.dirname(output_path)
-    if output_dir:
-        os.makedirs(output_dir, exist_ok=True)
-    
+            except Exception as e:
+                print(f"处理 {name} 失败: {e}")
+                continue
+
+            if i % 100 == 0:
+                print(f"  已完成 {i}/{len(files)}")
+
+    out_dir = os.path.dirname(args.output_csv)
+    if out_dir:
+        os.makedirs(out_dir, exist_ok=True)
     df = pd.DataFrame(results)
-    df.to_csv(output_path, index=False)
-    
-    # 统计时间
-    total_time = time.time() - start_time
-    avg_time = total_time / len(results) if len(results) > 0 else 0
-    
-    print(f"\n总共处理了 {len(results)} 张图片")
-    print(f"总耗时: {total_time:.2f} 秒")
-    print(f"平均每张: {avg_time*1000:.2f} 毫秒")
-    print(f"处理速度: {len(results)/total_time:.2f} 张/秒")
+    df.to_csv(args.output_csv, index=False)
+    elapsed = time.time() - t0
+    print(f"\n完成 {len(results)} 张, 耗时 {elapsed:.1f}s, 已保存 {args.output_csv}")
     if len(results) > 0:
         print(f"平均置信度: {df['confidence'].mean():.4f}")
-    print(f"预测完成! 结果已保存到: {output_path}")
-    
-    return df
 
 
 if __name__ == '__main__':
-    # 默认参数
-    test_dir = sys.argv[1] if len(sys.argv) > 1 else '../test'
-    output_path = sys.argv[2] if len(sys.argv) > 2 else '../results/submission.csv'
-    
-    # 可选参数
-    use_tta = False
-    model_path = '../model/best_model.pt'
-    config_path = '../model/config.json'
-    img_size = 336
-    
-    # 解析额外参数
-    for arg in sys.argv[3:]:
-        if arg == '--no-tta':
-            use_tta = False
-        elif arg.startswith('--model='):
-            model_path = arg.split('=')[1]
-        elif arg.startswith('--config='):
-            config_path = arg.split('=')[1]
-        elif arg.startswith('--img-size='):
-            img_size = int(arg.split('=')[1])
-    
-    print("="*60)
-    print(f"测试集路径: {test_dir}")
-    print(f"输出路径: {output_path}")
-    print(f"模型路径: {model_path}")
-    print(f"配置路径: {config_path}")
-    print(f"输入尺寸: {img_size}x{img_size}")
-    print(f"TTA 状态: {'启用' if use_tta else '禁用'}")
-    print("="*60)
-    
-    if not os.path.exists(model_path):
-        print(f"\n错误: 找不到模型文件 {model_path}")
-        print("请先运行 export_standalone_model.py 导出模型!")
-        print("\n用法:")
-        print("  1. 导出模型: python export_standalone_model.py ../model/best_model.pth ../model/AFM_standalone_9750_traced.pt")
-        print("  2. 预测: python predict_standalone.py <测试集目录> <输出CSV>")
-    else:
-        batch_predict(test_dir, output_path, model_path, config_path, use_tta, img_size)
+    main()

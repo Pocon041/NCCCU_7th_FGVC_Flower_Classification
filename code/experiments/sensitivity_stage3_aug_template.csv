@@ -1,0 +1,5 @@
+parameter,value,experiment,val_acc,scl,train_acc,notes
+stage3_aug_p,0.00,v5_sens_stage3_aug_p00,,,,no CutMix during 448 calibration
+stage3_aug_p,0.08,v5_sens_stage3_aug_p08,,,,light CutMix during first 4 calibration epochs
+stage3_aug_p,0.12,v5_sens_stage3_aug_p12,,,,default proposed setting
+stage3_aug_p,0.16,v5_sens_stage3_aug_p16,,,,stronger regularization during 448 calibration

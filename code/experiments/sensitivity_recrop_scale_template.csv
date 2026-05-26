@@ -1,0 +1,5 @@
+experiment,parameter,value,config,val_acc,best_epoch,val_loss,train_acc,train_loss,scl,notes
+recrop_026,local_recrop_scale,0.26,configs/v5_sens_recrop_scale_026.py,,,,,,,
+recrop_028,local_recrop_scale,0.28,configs/v5_sens_recrop_scale_028.py,,,,,,,
+recrop_031,local_recrop_scale,0.31,configs/v5_sens_recrop_scale_031.py,,,,,,,
+recrop_035,local_recrop_scale,0.35,configs/v5_sens_recrop_scale_035.py,,,,,,,

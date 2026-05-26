@@ -1,0 +1,4 @@
+order,experiment,setting,val_acc,kaggle_lb,notes
+1,baseline_v62_unfreeze_llrd,DINOv3 CLS + v6 part selection,,,,strong code_v4 baseline
+2,dsca_no_local_stream,DSCA cross-layer alignment without physical local stream,,,,run configs/v5_ablation_no_local_stream.py
+3,dsca_full,DSCA full global + implicit part + physical local stream,,,,run configs/v5_dsca_net_v2.py or v5_dsca_net.py
