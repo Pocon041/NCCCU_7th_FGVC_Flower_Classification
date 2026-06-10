@@ -116,11 +116,12 @@ def train_step(model, loader, criterion, optimiser, device,
                nts_rank_margin=0.05,
                nts_rank_delta=0.03,
                region_mil_top_r=4,
-               lambda_proto_supcon=0.0,
-               prototype_bank=None,
-               proto_temperature=0.1,
-               proto_hard_topk=10,
-               proto_easy_weight=0.1,
+               lambda_part_supcon=0.0,
+               part_supcon_temperature=0.1,
+               lambda_decision_rank=0.0,
+               decision_rank_margin=0.05,
+               decision_rank_delta=0.03,
+               decision_rank_hard_topk=5,
                # Optimization
                grad_clip=None, use_arcface=True,
                grad_accum_steps=1):
@@ -129,7 +130,6 @@ def train_step(model, loader, criterion, optimiser, device,
     Notes:
       - mixed batches (Mixup / CutMix) skip CR-CPL aux losses by design
         (cand_gt_prob is undefined when the GT label is mixed).
-      - prototype bank is updated only on clean batches with fused_cls.
       - use_arcface only affects whether labels are forwarded into the head
         on clean batches (ArcFace adds margin to GT class logit). Mixed
         batches always run inference path (labels=None), then compute mixed
@@ -146,7 +146,8 @@ def train_step(model, loader, criterion, optimiser, device,
     sum_ce = 0.0
     sum_global_branch = sum_part_branch = 0.0
     sum_dense_bcnn_branch = sum_part_bcnn_branch = 0.0
-    sum_region_mil = sum_nts_rank = sum_proto_supcon = 0.0
+    sum_region_mil = sum_nts_rank = 0.0
+    sum_part_supcon = sum_decision_rank = 0.0
 
     pbar = tqdm(loader, desc='train')
 
@@ -208,11 +209,12 @@ def train_step(model, loader, criterion, optimiser, device,
                     nts_rank_margin=nts_rank_margin,
                     nts_rank_delta=nts_rank_delta,
                     region_mil_top_r=region_mil_top_r,
-                    lambda_proto_supcon=lambda_proto_supcon,
-                    prototype_bank=prototype_bank,
-                    proto_temperature=proto_temperature,
-                    proto_hard_topk=proto_hard_topk,
-                    proto_easy_weight=proto_easy_weight,
+                    lambda_part_supcon=lambda_part_supcon,
+                    part_supcon_temperature=part_supcon_temperature,
+                    lambda_decision_rank=lambda_decision_rank,
+                    decision_rank_margin=decision_rank_margin,
+                    decision_rank_delta=decision_rank_delta,
+                    decision_rank_hard_topk=decision_rank_hard_topk,
                 )
                 return loss, parts, logits, aux
 
@@ -241,12 +243,6 @@ def train_step(model, loader, criterion, optimiser, device,
         if did_step and ema is not None:
             ema.update(_unwrap_model(model))
 
-        # Prototype update only on clean batches (mixed batches have ambiguous labels).
-        if did_step and prototype_bank is not None and (not use_aug):
-            fused_proto = aux.get('proto_feat', aux.get('fused_cls')) if aux is not None else None
-            if fused_proto is not None:
-                prototype_bank.update(fused_proto, y)
-
         preds = logits.argmax(dim=1)
         acc = accuracy_fn(preds, y)
         sum_loss += parts['total']
@@ -258,7 +254,8 @@ def train_step(model, loader, criterion, optimiser, device,
         sum_part_bcnn_branch += parts.get('part_bcnn_branch', 0.0)
         sum_region_mil += parts.get('region_mil', 0.0)
         sum_nts_rank += parts.get('nts_rank', 0.0)
-        sum_proto_supcon += parts.get('proto_supcon', 0.0)
+        sum_part_supcon += parts.get('part_supcon', 0.0)
+        sum_decision_rank += parts.get('decision_rank', 0.0)
         nb += 1
 
         denom = max(nb, 1)
@@ -270,7 +267,8 @@ def train_step(model, loader, criterion, optimiser, device,
             'pb': f"{sum_part_bcnn_branch / denom:.3f}",
             'mil': f"{sum_region_mil / denom:.3f}",
             'nts': f"{sum_nts_rank / denom:.3f}",
-            'pcon': f"{sum_proto_supcon / denom:.3f}",
+            'scl': f"{sum_part_supcon / denom:.3f}",
+            'drank': f"{sum_decision_rank / denom:.3f}",
             'acc': f"{sum_acc / denom:.2f}",
         })
 

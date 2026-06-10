@@ -5,9 +5,11 @@ CR-CPL losses.
                                 top-r MIL CE so that cand_gt_prob is reliable.
   - nts_pairwise_ranking_loss: NTS-style pairwise hinge that aligns
                                 rationale_score's ranking with cand_gt_prob's.
-  - prototype_confusion_supcon_loss:
-                                prototype-based InfoNCE with hard-negative
-                                weighting; skips uninitialized classes.
+  - supervised_contrastive_loss:
+                                batch SupCon over selected part features.
+  - decision_guided_selection_ranking_loss:
+                                ranks rationale_score by region classifier
+                                decision margins.
   - branch_ce_loss(_mixed):    TransBCNet per-branch CE supervision.
   - compute_loss(_mixed):      total loss composition.
 """
@@ -73,6 +75,103 @@ def nts_pairwise_ranking_loss(rationale_score, cand_gt_prob_detached,
     valid = target_diff > float(rank_delta)
     if not valid.any():
         return torch.zeros([], device=score.device)
+    loss = F.relu(float(margin) - score_diff)
+    return loss[valid].mean()
+
+
+def supervised_contrastive_loss(features, labels, temperature=0.1):
+    """Standard supervised contrastive loss over batch features.
+
+    features: (B, D) or (B, V, D), reduced to (B, D) by view mean.
+    labels:   (B,). Anchors without same-class positives are skipped.
+    """
+    if features is None or labels is None:
+        if features is not None:
+            device = features.device
+        elif labels is not None:
+            device = labels.device
+        else:
+            device = 'cpu'
+        return torch.zeros([], device=device)
+    if features.dim() == 3:
+        features = features.mean(dim=1)
+    if features.dim() != 2:
+        raise ValueError(f"features must be (B, D) or (B, V, D), got {tuple(features.shape)}")
+    B = features.size(0)
+    if B <= 1:
+        return features.sum() * 0.0
+
+    labels = labels.to(features.device).long().view(-1)
+    if labels.numel() != B:
+        raise ValueError("labels length must match feature batch size")
+    features = F.normalize(features, dim=-1)
+    logits = features @ features.t()
+    logits = logits / max(float(temperature), 1e-6)
+
+    eye = torch.eye(B, dtype=torch.bool, device=features.device)
+    same = labels.view(B, 1).eq(labels.view(1, B))
+    pos_mask = same & ~eye
+    valid_anchor = pos_mask.any(dim=1)
+    if not valid_anchor.any():
+        return features.sum() * 0.0
+
+    logits = logits - logits.max(dim=1, keepdim=True).values.detach()
+    exp_logits = torch.exp(logits).masked_fill(eye, 0.0)
+    log_prob = logits - torch.log(exp_logits.sum(dim=1, keepdim=True).clamp_min(1e-8))
+    pos_log_prob = (log_prob * pos_mask.float()).sum(dim=1) / pos_mask.sum(dim=1).clamp_min(1)
+    return -pos_log_prob[valid_anchor].mean()
+
+
+def decision_guided_selection_ranking_loss(rationale_score, cand_logits, labels,
+                                           margin=0.05, rank_delta=0.03,
+                                           hard_topk=5):
+    """Rank rationale_score by region classifier decision margins.
+
+    For each candidate region m:
+        D_m = logit_y - logsumexp(top-q non-y logits)
+    D is detached and used as the teacher ordering. The loss trains the
+    rationale scorer to rank higher-margin regions ahead of lower-margin ones.
+    """
+    if rationale_score is None or cand_logits is None or labels is None:
+        if rationale_score is not None:
+            device = rationale_score.device
+        elif cand_logits is not None:
+            device = cand_logits.device
+        elif labels is not None:
+            device = labels.device
+        else:
+            device = 'cpu'
+        return torch.zeros([], device=device)
+    if rationale_score.dim() != 2 or cand_logits.dim() != 3:
+        raise ValueError("rationale_score must be (B, M), cand_logits must be (B, M, C)")
+    B, M = rationale_score.shape
+    if cand_logits.size(0) != B or cand_logits.size(1) != M:
+        raise ValueError("rationale_score and cand_logits batch/candidate dims must match")
+    C = cand_logits.size(2)
+    if C <= 1 or M <= 1:
+        return rationale_score.sum() * 0.0
+
+    labels = labels.to(cand_logits.device).long().view(-1)
+    if labels.numel() != B:
+        raise ValueError("labels length must match candidate batch size")
+    gt = cand_logits.gather(
+        2, labels.view(B, 1, 1).expand(-1, M, 1),
+    ).squeeze(-1)
+    wrong_logits = cand_logits.clone()
+    wrong_logits.scatter_(
+        2,
+        labels.view(B, 1, 1).expand(-1, M, 1),
+        float('-inf'),
+    )
+    q = min(max(int(hard_topk), 1), C - 1)
+    hard_wrong = wrong_logits.topk(q, dim=2).values
+    decision_margin = (gt - torch.logsumexp(hard_wrong, dim=2)).detach()
+
+    score_diff = rationale_score.unsqueeze(2) - rationale_score.unsqueeze(1)
+    target_diff = decision_margin.unsqueeze(2) - decision_margin.unsqueeze(1)
+    valid = target_diff > float(rank_delta)
+    if not valid.any():
+        return rationale_score.sum() * 0.0
     loss = F.relu(float(margin) - score_diff)
     return loss[valid].mean()
 
@@ -217,11 +316,12 @@ def compute_loss(logits, labels, aux, criterion,
                  nts_rank_margin=0.05,
                  nts_rank_delta=0.03,
                  region_mil_top_r=4,
-                 lambda_proto_supcon=0.0,
-                 prototype_bank=None,
-                 proto_temperature=0.1,
-                 proto_hard_topk=10,
-                 proto_easy_weight=0.1):
+                 lambda_part_supcon=0.0,
+                 part_supcon_temperature=0.1,
+                 lambda_decision_rank=0.0,
+                 decision_rank_margin=0.05,
+                 decision_rank_delta=0.03,
+                 decision_rank_hard_topk=5):
     """Total loss for non-mixed batches (CR-CPL aux losses are enabled here)."""
     loss_ce = criterion(logits, labels)
 
@@ -247,13 +347,17 @@ def compute_loss(logits, labels, aux, criterion,
         rank_delta=nts_rank_delta,
     ) if lambda_nts_rank > 0 else torch.zeros([], device=logits.device)
 
-    fused = aux.get('proto_feat', aux.get('fused_cls'))
-    loss_proto_supcon = prototype_confusion_supcon_loss(
-        fused, labels, prototype_bank,
-        temperature=proto_temperature,
-        hard_topk=proto_hard_topk,
-        easy_weight=proto_easy_weight,
-    ) if lambda_proto_supcon > 0 else torch.zeros([], device=logits.device)
+    loss_part_supcon = supervised_contrastive_loss(
+        aux.get('part_out'), labels,
+        temperature=part_supcon_temperature,
+    ) if lambda_part_supcon > 0 else torch.zeros([], device=logits.device)
+
+    loss_decision_rank = decision_guided_selection_ranking_loss(
+        aux.get('rationale_score'), aux.get('cand_logits'), labels,
+        margin=decision_rank_margin,
+        rank_delta=decision_rank_delta,
+        hard_topk=decision_rank_hard_topk,
+    ) if lambda_decision_rank > 0 else torch.zeros([], device=logits.device)
 
     loss = (loss_ce
             + lambda_global_branch * loss_global_branch
@@ -262,7 +366,8 @@ def compute_loss(logits, labels, aux, criterion,
             + lambda_part_bcnn_branch * loss_part_bcnn_branch
             + lambda_region_mil * loss_region_mil
             + lambda_nts_rank * loss_nts_rank
-            + lambda_proto_supcon * loss_proto_supcon)
+            + lambda_part_supcon * loss_part_supcon
+            + lambda_decision_rank * loss_decision_rank)
 
     parts = {
         'ce': loss_ce.item(),
@@ -272,7 +377,8 @@ def compute_loss(logits, labels, aux, criterion,
         'part_bcnn_branch': loss_part_bcnn_branch.item(),
         'region_mil': loss_region_mil.item(),
         'nts_rank': loss_nts_rank.item(),
-        'proto_supcon': loss_proto_supcon.item(),
+        'part_supcon': loss_part_supcon.item(),
+        'decision_rank': loss_decision_rank.item(),
         'total': loss.item(),
     }
     return loss, parts
@@ -285,7 +391,8 @@ def compute_loss_mixed(logits, y_a, y_b, lam, aux, criterion,
                        lambda_part_bcnn_branch=0.0):
     """Total loss for mixed batches (Mixup / CutMix).
 
-    NOTE: CR-CPL aux losses (region_mil / nts_rank / proto_supcon) are NOT
+    NOTE: CR-CPL aux losses (region_mil / nts_rank / part_supcon /
+    decision_rank) are NOT
     computed on mixed batches because the GT label is ambiguous. They get
     zeroed and only resume on clean batches.
     """
@@ -319,7 +426,8 @@ def compute_loss_mixed(logits, y_a, y_b, lam, aux, criterion,
         'part_bcnn_branch': loss_part_bcnn_branch.item(),
         'region_mil': zero.item(),
         'nts_rank': zero.item(),
-        'proto_supcon': zero.item(),
+        'part_supcon': zero.item(),
+        'decision_rank': zero.item(),
         'total': loss.item(),
     }
     return loss, parts

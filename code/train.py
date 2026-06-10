@@ -20,7 +20,6 @@ from torch.optim.lr_scheduler import CosineAnnealingLR, LinearLR, SequentialLR
 from torch.utils.data import DataLoader, Dataset, random_split
 from torchvision import transforms
 
-from classifiers import PrototypeBank
 from config import Config, load_config
 from data import CSVImageDataset, FlowerPreservingRandomResizedCrop, RandomFlowerBackgroundAug, RandomRotate90
 from engine import save_checkpoint, train_step, val_step
@@ -332,10 +331,19 @@ def nts_lambda_for_epoch(cfg: Config, epoch: int):
     return float(cfg.lambda_nts_rank) * min((epoch + 1) / warmup, 1.0)
 
 
-def proto_lambda_for_epoch(cfg: Config, epoch: int):
-    if int(cfg.proto_warmup_epochs) > 0 and epoch < int(cfg.proto_warmup_epochs):
+def part_supcon_lambda_for_epoch(cfg: Config, epoch: int):
+    if not bool(cfg.use_part_supcon):
         return 0.0
-    return float(cfg.lambda_proto_supcon)
+    if int(cfg.part_supcon_warmup_epochs) > 0 and epoch < int(cfg.part_supcon_warmup_epochs):
+        return 0.0
+    return float(cfg.lambda_part_supcon)
+
+
+def decision_rank_lambda_for_epoch(cfg: Config, epoch: int):
+    warmup = int(cfg.decision_rank_warmup_epochs)
+    if warmup <= 0:
+        return float(cfg.lambda_decision_rank)
+    return float(cfg.lambda_decision_rank) * min((epoch + 1) / warmup, 1.0)
 
 
 def make_model(cfg: Config, num_classes: int) -> FlowerSRAModel:
@@ -422,7 +430,8 @@ def make_model(cfg: Config, num_classes: int) -> FlowerSRAModel:
               f'radius={cfg.part_pool_radius}, mode={cfg.part_pool_mode}')
     print(f'  CR-CPL losses: region_mil={cfg.lambda_region_mil}, '
           f'nts_rank={cfg.lambda_nts_rank} warmup={cfg.lambda_nts_rank_warmup_epochs}, '
-          f'proto={cfg.lambda_proto_supcon} warmup={cfg.proto_warmup_epochs}')
+          f'part_supcon={cfg.lambda_part_supcon} warmup={cfg.part_supcon_warmup_epochs}, '
+          f'decision_rank={cfg.lambda_decision_rank} warmup={cfg.decision_rank_warmup_epochs}')
 
     model.freeze_backbone(unfreeze_last_n=cfg.unfreeze_last_n)
     return model
@@ -755,7 +764,8 @@ def _train_one_epoch_with_cfg(cfg, model, loader, criterion, optimizer, ema,
                               augment_params):
     aug_prob_now, mixup_alpha_now, cutmix_alpha_now = augment_params
     lambda_nts_rank_now = nts_lambda_for_epoch(cfg, epoch)
-    lambda_proto_now = proto_lambda_for_epoch(cfg, epoch)
+    lambda_part_supcon_now = part_supcon_lambda_for_epoch(cfg, epoch)
+    lambda_decision_rank_now = decision_rank_lambda_for_epoch(cfg, epoch)
     return train_step(
         model, loader, criterion,
         optimiser=None if sam_instance is not None else optimizer,
@@ -775,11 +785,12 @@ def _train_one_epoch_with_cfg(cfg, model, loader, criterion, optimizer, ema,
         nts_rank_margin=cfg.nts_rank_margin,
         nts_rank_delta=cfg.nts_rank_delta,
         region_mil_top_r=cfg.region_mil_top_r,
-        lambda_proto_supcon=lambda_proto_now,
-        prototype_bank=prototype_bank,
-        proto_temperature=cfg.proto_temperature,
-        proto_hard_topk=cfg.proto_hard_topk,
-        proto_easy_weight=cfg.proto_easy_weight,
+        lambda_part_supcon=lambda_part_supcon_now,
+        part_supcon_temperature=cfg.part_supcon_temperature,
+        lambda_decision_rank=lambda_decision_rank_now,
+        decision_rank_margin=cfg.decision_rank_margin,
+        decision_rank_delta=cfg.decision_rank_delta,
+        decision_rank_hard_topk=cfg.decision_rank_hard_topk,
         grad_clip=cfg.grad_clip,
         grad_accum_steps=cfg.grad_accum_steps,
         use_arcface=cfg.use_arcface,
@@ -814,9 +825,11 @@ def fit_pmrt(cfg: Config, model, train_loader, val_loader,
         set_model_current_alpha(model, alpha_now)
         aug_params = _pmrt_epoch_mix_params(cfg, epoch)
         lambda_nts_rank_now = nts_lambda_for_epoch(cfg, epoch)
-        lambda_proto_now = proto_lambda_for_epoch(cfg, epoch)
+        lambda_part_supcon_now = part_supcon_lambda_for_epoch(cfg, epoch)
+        lambda_decision_rank_now = decision_rank_lambda_for_epoch(cfg, epoch)
         print(f'\nEpoch {epoch + 1}/{cfg.epochs} | alpha={alpha_now:.3f} '
-              f'| nts_w={lambda_nts_rank_now:.4f} | proto_w={lambda_proto_now:.4f} '
+              f'| nts_w={lambda_nts_rank_now:.4f} | scl_w={lambda_part_supcon_now:.4f} '
+              f'| drank_w={lambda_decision_rank_now:.4f} '
               f'| PMRT {format_pmrt_probs(resolutions, probs)} '
               f'| aug_p={aug_params[0]:.2f} | accum={cfg.grad_accum_steps}')
 
@@ -914,9 +927,11 @@ def fit(cfg: Config, model, train_loader, val_loader,
         set_model_current_alpha(model, alpha_now)
         aug_params = epoch_mix_params(cfg, epoch)
         lambda_nts_rank_now = nts_lambda_for_epoch(cfg, epoch)
-        lambda_proto_now = proto_lambda_for_epoch(cfg, epoch)
+        lambda_part_supcon_now = part_supcon_lambda_for_epoch(cfg, epoch)
+        lambda_decision_rank_now = decision_rank_lambda_for_epoch(cfg, epoch)
         print(f'\nEpoch {epoch + 1}/{cfg.epochs} | alpha={alpha_now:.3f} '
-              f'| nts_w={lambda_nts_rank_now:.4f} | proto_w={lambda_proto_now:.4f} '
+              f'| nts_w={lambda_nts_rank_now:.4f} | scl_w={lambda_part_supcon_now:.4f} '
+              f'| drank_w={lambda_decision_rank_now:.4f} '
               f'| img={cfg.img_size} | aug_p={aug_params[0]:.2f} | accum={cfg.grad_accum_steps}')
 
         train_loss, train_acc = _train_one_epoch_with_cfg(
@@ -1037,11 +1052,7 @@ def main():
         except Exception as e:
             print(f'  compile 失败已回退: {e}')
 
-    prototype_bank = (
-        PrototypeBank(num_classes, 768, momentum=cfg.proto_momentum).to(device)
-        if (cfg.use_prototype_supcon or cfg.lambda_proto_supcon > 0)
-        else None
-    )
+    prototype_bank = None
 
     criterion = CrossEntropyLoss(label_smoothing=cfg.label_smoothing)
     optimizer, scheduler = make_optimizer(cfg, model)

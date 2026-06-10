@@ -24,17 +24,24 @@ cfg.fusion_w_part = 0.20
 cfg.fusion_w_dense_bcnn = 0.15
 cfg.fusion_w_part_bcnn = 0.20
 
-cfg.lambda_proto_supcon = 0.05
-cfg.proto_warmup_epochs = 3
-cfg.proto_temperature = 0.12
-cfg.proto_hard_topk = 10
-cfg.proto_easy_weight = 0.1
+cfg.use_prototype_supcon = False
+cfg.lambda_proto_supcon = 0.0
+
+cfg.use_part_supcon = True
+cfg.lambda_part_supcon = 0.01
+cfg.part_supcon_temperature = 0.10
+cfg.part_supcon_warmup_epochs = 3
+cfg.lambda_decision_rank = 0.02
+cfg.decision_rank_warmup_epochs = 5
+cfg.decision_rank_margin = 0.05
+cfg.decision_rank_delta = 0.03
+cfg.decision_rank_hard_topk = 5
 
 cfg.head_lr = 1.8e-4
 cfg.backbone_lr = 3e-6
 cfg.label_smoothing = 0.08
 cfg.aug_off_last_epochs = 0
 
-cfg.checkpoint_path = '~/autodl-tmp/model/v9_crcpl_5090_noarc_checkpoint.pth'
-cfg.best_model_path = '~/autodl-tmp/model/v9_crcpl_5090_noarc_best.pth'
-cfg.swa_ckpt_dir = '~/autodl-tmp/model/v9_crcpl_5090_noarc_swa'
+cfg.checkpoint_path = '~/autodl-tmp/model/v9_crcpl_5090_noarc_partscl_checkpoint.pth'
+cfg.best_model_path = '~/autodl-tmp/model/v9_crcpl_5090_noarc_partscl_best.pth'
+cfg.swa_ckpt_dir = '~/autodl-tmp/model/v9_crcpl_5090_noarc_partscl_swa'

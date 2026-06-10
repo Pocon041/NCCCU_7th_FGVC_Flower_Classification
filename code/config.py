@@ -24,7 +24,7 @@ class Config:
     img_size: int = 448
     batch_size: int = 64
     num_workers: int = 8
-    prefetch_factor: int = 4
+    prefetch_factor: int = 4 # 每个 worker 提前加载的 batch 数
     cache_in_memory: bool = True
     val_split: float = 0.2
     seed: int = 42
@@ -118,13 +118,24 @@ class Config:
     use_feature_peak_suppression: bool = True
     feat_peak_sim_threshold: float = 0.80
     feat_peak_suppress_factor: float = 0.5
-    use_prototype_supcon: bool = True
+    # Legacy prototype SupCon is kept for old config compatibility but is no
+    # longer used by the active training path.
+    use_prototype_supcon: bool = False
     proto_momentum: float = 0.99
     proto_temperature: float = 0.1
     proto_hard_topk: int = 10
     proto_easy_weight: float = 0.1
-    lambda_proto_supcon: float = 0.03
+    lambda_proto_supcon: float = 0.0
     proto_warmup_epochs: int = 5
+    use_part_supcon: bool = False
+    lambda_part_supcon: float = 0.0
+    part_supcon_temperature: float = 0.1
+    part_supcon_warmup_epochs: int = 5
+    lambda_decision_rank: float = 0.0
+    decision_rank_warmup_epochs: int = 5
+    decision_rank_margin: float = 0.05
+    decision_rank_delta: float = 0.03
+    decision_rank_hard_topk: int = 5
     use_gradcam_rationale: bool = False      # placeholder (Phase 4)
     lambda_gradcam_rationale: float = 0.0
 

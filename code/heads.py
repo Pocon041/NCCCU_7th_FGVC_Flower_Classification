@@ -243,7 +243,7 @@ class CRCPLHead(nn.Module):
         aux: dict with cand_idx, cand_logits, cand_gt_prob, rationale_score,
              rationale_norm, select_score, topk_in_cand, topk_idx,
              cls_to_patches, part_positions, parts, attended, fused_cls,
-             scl_features, logits_global/_part/_dense_bcnn/_part_bcnn.
+             part_out, scl_features, logits_global/_part/_dense_bcnn/_part_bcnn.
     """
     def __init__(
         self,
@@ -670,7 +670,8 @@ class CRCPLHead(nn.Module):
                 'attended': attended,
                 'fused_cls': global_feat,
                 'proto_feat': part_out,
-                'scl_features': global_feat,
+                'part_out': part_out,
+                'scl_features': part_out,
                 'attn_weights': attn_w_last,
                 'logits_global': logits_global,
                 'logits_part': logits_part,
@@ -699,6 +700,7 @@ class CRCPLHead(nn.Module):
             'attended': attended,
             'fused_cls': fused_cls,
             'proto_feat': fused_cls,
+            'part_out': None,
             'scl_features': fused_cls,
             'gate': gate,
             'attn_weights': attn_w_last,
