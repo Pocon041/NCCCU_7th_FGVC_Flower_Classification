@@ -6,7 +6,7 @@
 
 ## 项目简介
 
-本项目实现了基于 **CR-CPL (Contrastive Rationale-guided Complementary Part Learning)** 的花朵细粒度分类方法，A5 主实验在比赛数据集上达到 **97.85%** 测试准确率。
+![](https://cdn.jsdelivr.net/gh/Pocon041/blogimage2@main/f85fa405e38a81e2474cbede7db7bc15.png)
 
 ### 核心方法
 
